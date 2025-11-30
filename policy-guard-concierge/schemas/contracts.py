@@ -1,15 +1,17 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Generic, TypeVar
-from pydantic import BaseModel, Field
+from typing import Generic, TypeAlias, TypeVar
+from pydantic import BaseModel, ConfigDict, Field
 
 T = TypeVar("T")
+MessageLike: TypeAlias = dict[str, object]
 
 
 class ToolError(BaseModel):
-    code: str
-    message: str
+    model_config = ConfigDict(strict=True)
+    code: str = Field(min_length=1)
+    message: str = Field(min_length=1)
     retryable: bool = False
 
 
@@ -20,6 +22,15 @@ class ToolResult(BaseModel, Generic[T]):
 
 
 class OrderSummary(BaseModel):
+    order_id: str
+    customer_id: str
+    item_skus: list[str] = Field(default_factory=list)
+    delivery_date: date | None = None
+    payment_status: str
+    order_total: float
+
+
+class OrderRecord(BaseModel):
     order_id: str
     customer_id: str
     item_skus: list[str] = Field(default_factory=list)
@@ -72,5 +83,5 @@ class AgentState(BaseModel):
     escalated: bool = False
     escalation_ticket: EscalationTicket | None = None
     step_count: int = 0
-    messages: list[dict[str, object]] = Field(default_factory=list)
+    messages: list[MessageLike] = Field(default_factory=list)
     policy_rules: PolicyDocument | None = None
