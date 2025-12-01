@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from langchain_core.messages import BaseMessage, trim_messages
 
 TOKEN_BUDGET_TIERS: dict[str, int] = {
     "1K": 1024,
@@ -55,3 +56,21 @@ def apply_token_guard(
         truncated=truncated,
         items=kept,
     )
+
+def trim_history_messages(
+    messages: list[BaseMessage | dict[str, object]],
+    max_turns: int = 4,
+) -> list[BaseMessage | dict[str, object]]:
+    limit = max(1, max_turns) * 2
+    if not messages:
+        return []
+    if all(isinstance(m, BaseMessage) for m in messages):
+        trimmed = trim_messages(
+            messages,  # type: ignore[arg-type]
+            max_tokens=limit,
+            strategy="last",
+            token_counter=len,
+            allow_partial=False,
+        )
+        return list(trimmed)
+    return messages[-limit:]
