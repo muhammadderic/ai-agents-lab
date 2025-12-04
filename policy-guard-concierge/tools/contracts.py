@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from langchain_core.tools import tool
 from schemas.contracts import (
     EscalationTicket,
     OrderSummary,
@@ -9,10 +10,13 @@ from schemas.contracts import (
     ToolError,
     ToolResult,
 )
+from tools.order_lookup import resolve_order_summary
 
 
+@tool
 def fetch_order_summary(order_id: str) -> ToolResult[OrderSummary]:
-    return ToolResult(ok=False, error=ToolError(code="NOT_IMPLEMENTED", message="Stub only", retryable=False))
+    """Fetch a verified OrderSummary, preferring .csv/.xlsx over .json, flagging conflicts."""
+    return resolve_order_summary(order_id)
 
 
 def check_return_window(
