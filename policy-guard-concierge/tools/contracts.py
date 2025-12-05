@@ -11,6 +11,7 @@ from schemas.contracts import (
     ToolResult,
 )
 from tools.order_lookup import resolve_order_summary
+from tools.return_window import resolve_return_window
 
 
 @tool
@@ -22,7 +23,8 @@ def fetch_order_summary(order_id: str) -> ToolResult[OrderSummary]:
 def check_return_window(
     order_id: str, delivery_date: date, item_skus: list[str]
 ) -> ToolResult[ReturnWindowResult]:
-    return ToolResult(ok=False, error=ToolError(code="NOT_IMPLEMENTED", message="Stub only", retryable=False))
+    """Check return eligibility against policy clauses, citing clause_id/page_number."""
+    return resolve_return_window(order_id, delivery_date, item_skus)
 
 
 def calculate_restock_fee(
