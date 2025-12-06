@@ -12,6 +12,7 @@ from schemas.contracts import (
 )
 from tools.order_lookup import resolve_order_summary
 from tools.return_window import resolve_return_window
+from tools.restock_fee import resolve_restock_fee
 
 
 @tool
@@ -27,10 +28,12 @@ def check_return_window(
     return resolve_return_window(order_id, delivery_date, item_skus)
 
 
+@tool
 def calculate_restock_fee(
     order_id: str, item_skus: list[str], order_total: float, condition: str | None = None
 ) -> ToolResult[RestockFeeResult]:
-    return ToolResult(ok=False, error=ToolError(code="NOT_IMPLEMENTED", message="Stub only", retryable=False))
+    """Calculate restock fee after verifying order/SKUs, citing policy clause_id/page_number."""
+    return resolve_restock_fee(order_id, item_skus, order_total, condition)
 
 
 def escalate_to_human(
