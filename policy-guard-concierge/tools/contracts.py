@@ -13,6 +13,7 @@ from schemas.contracts import (
 from tools.order_lookup import resolve_order_summary
 from tools.return_window import resolve_return_window
 from tools.restock_fee import resolve_restock_fee
+from tools.escalation import resolve_escalation
 
 
 @tool
@@ -36,7 +37,9 @@ def calculate_restock_fee(
     return resolve_restock_fee(order_id, item_skus, order_total, condition)
 
 
+@tool
 def escalate_to_human(
     order_id: str | None, reason_code: str, summary: str
 ) -> ToolResult[EscalationTicket]:
-    return ToolResult(ok=False, error=ToolError(code="NOT_IMPLEMENTED", message="Stub only", retryable=False))
+    """Create an EscalationTicket, persist it to session state, and append to logs/escalations.jsonl."""
+    return resolve_escalation(order_id, reason_code, summary)
